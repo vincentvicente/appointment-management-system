@@ -1,0 +1,239 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane xmlns="http://javafx.com/javafx"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.appointment.system.gui.MainController"
+            styleClass="root">
+    
+    <!-- Top Menu Bar -->
+    <top>
+        <VBox>
+            <MenuBar>
+                <Menu text="File">
+                    <MenuItem text="Save Data" onAction="#handleSaveData"/>
+                    <MenuItem text="Export to CSV" onAction="#handleExportData"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Exit" onAction="#handleExit"/>
+                </Menu>
+                <Menu text="Help">
+                    <MenuItem text="About"/>
+                </Menu>
+            </MenuBar>
+            
+            <!-- Title Bar -->
+            <HBox styleClass="title-bar" alignment="CENTER" spacing="10">
+                <padding>
+                    <Insets top="15" right="20" bottom="15" left="20"/>
+                </padding>
+                <Label text="📅 Appointment Management System" styleClass="title-label">
+                    <font>
+                        <Font name="System Bold" size="24"/>
+                    </font>
+                </Label>
+            </HBox>
+        </VBox>
+    </top>
+    
+    <!-- Main Content -->
+    <center>
+        <SplitPane dividerPositions="0.25" styleClass="main-split">
+            
+            <!-- Left Panel - User Management -->
+            <VBox styleClass="panel" spacing="10">
+                <padding>
+                    <Insets top="15" right="15" bottom="15" left="15"/>
+                </padding>
+                
+                <Label text="User Management" styleClass="section-title">
+                    <font>
+                        <Font name="System Bold" size="16"/>
+                    </font>
+                </Label>
+                
+                <Separator/>
+                
+                <!-- Add User -->
+                <VBox spacing="8">
+                    <Label text="Add New User:"/>
+                    <HBox spacing="8">
+                        <TextField fx:id="userNameField" promptText="Username" HBox.hgrow="ALWAYS"/>
+                        <Button text="Add" onAction="#handleAddUser" styleClass="btn-primary"/>
+                    </HBox>
+                </VBox>
+                
+                <Separator/>
+                
+                <!-- User List -->
+                <VBox spacing="8" VBox.vgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Users List:" styleClass="subsection-title">
+                            <font>
+                                <Font name="System Bold" size="14"/>
+                            </font>
+                        </Label>
+                        <Button text="🔄" onAction="#refreshUserList" styleClass="btn-icon"/>
+                    </HBox>
+                    
+                    <ListView fx:id="userListView" VBox.vgrow="ALWAYS" styleClass="user-list"/>
+                    
+                    <HBox spacing="8" alignment="CENTER">
+                        <Button text="Delete Selected User" onAction="#handleDeleteUser" 
+                                styleClass="btn-danger" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                </VBox>
+                
+                <Separator/>
+                
+                <!-- Statistics -->
+                <VBox spacing="5" styleClass="stats-box">
+                    <Label text="Statistics" styleClass="subsection-title">
+                        <font>
+                            <Font name="System Bold" size="13"/>
+                        </font>
+                    </Label>
+                    <Label fx:id="totalUsersLabel" text="Total Users: 0"/>
+                    <Label fx:id="totalAppointmentsLabel" text="Total Appointments: 0"/>
+                </VBox>
+            </VBox>
+            
+            <!-- Right Panel - Appointment Management -->
+            <VBox styleClass="panel" spacing="15">
+                <padding>
+                    <Insets top="15" right="15" bottom="15" left="15"/>
+                </padding>
+                
+                <!-- Selected User Display -->
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="selected-user-box">
+                    <padding>
+                        <Insets top="10" right="10" bottom="10" left="10"/>
+                    </padding>
+                    <Label fx:id="selectedUserLabel" text="Selected User: None" styleClass="selected-user-label">
+                        <font>
+                            <Font name="System Bold" size="14"/>
+                        </font>
+                    </Label>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="selectedUserAppointmentsLabel" text="Appointments: 0"/>
+                </HBox>
+                
+                <!-- Schedule Appointment Section -->
+                <VBox spacing="10" styleClass="form-section">
+                    <padding>
+                        <Insets top="10" right="10" bottom="10" left="10"/>
+                    </padding>
+                    
+                    <Label text="Schedule New Appointment" styleClass="section-title">
+                        <font>
+                            <Font name="System Bold" size="15"/>
+                        </font>
+                    </Label>
+                    
+                    <GridPane hgap="10" vgap="10">
+                        <columnConstraints>
+                            <ColumnConstraints percentWidth="20"/>
+                            <ColumnConstraints percentWidth="30"/>
+                            <ColumnConstraints percentWidth="20"/>
+                            <ColumnConstraints percentWidth="30"/>
+                        </columnConstraints>
+                        
+                        <!-- Row 1: Date and Start Time -->
+                        <Label text="Date:" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <DatePicker fx:id="appointmentDatePicker" maxWidth="Infinity" 
+                                   GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                        
+                        <Label text="Start Time:" GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <TextField fx:id="startTimeField" promptText="HH:mm (e.g., 14:30)" 
+                                  GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+                        
+                        <!-- Row 2: End Time and Category -->
+                        <Label text="End Time:" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <TextField fx:id="endTimeField" promptText="HH:mm (e.g., 15:30)" 
+                                  GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        
+                        <Label text="Category:" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <ComboBox fx:id="categoryComboBox" maxWidth="Infinity" 
+                                 GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                        
+                        <!-- Row 3: Purpose -->
+                        <Label text="Purpose:" GridPane.columnIndex="0" GridPane.rowIndex="2"/>
+                        <TextField fx:id="purposeField" promptText="Enter appointment purpose" 
+                                  GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="2"/>
+                    </GridPane>
+                    
+                    <HBox spacing="10" alignment="CENTER">
+                        <Button text="Schedule Appointment" onAction="#handleScheduleAppointment" 
+                               styleClass="btn-success" prefWidth="200"/>
+                    </HBox>
+                </VBox>
+                
+                <!-- Search and Filter Section -->
+                <VBox spacing="10" styleClass="filter-section">
+                    <padding>
+                        <Insets top="10" right="10" bottom="10" left="10"/>
+                    </padding>
+                    
+                    <Label text="Search &amp; Filter" styleClass="subsection-title">
+                        <font>
+                            <Font name="System Bold" size="14"/>
+                        </font>
+                    </Label>
+                    
+                    <HBox spacing="10" alignment="CENTER_LEFT">
+                        <Label text="Search:"/>
+                        <TextField fx:id="searchField" promptText="Search by purpose or category" 
+                                  HBox.hgrow="ALWAYS"/>
+                        
+                        <Label text="Filter Date:"/>
+                        <DatePicker fx:id="filterDatePicker" prefWidth="150"/>
+                        <Button text="Filter" onAction="#handleFilterByDate" styleClass="btn-secondary"/>
+                        
+                        <CheckBox fx:id="showUpcomingOnlyCheckBox" text="Upcoming Only"/>
+                        <Button text="Clear" onAction="#handleClearFilters" styleClass="btn-secondary"/>
+                    </HBox>
+                </VBox>
+                
+                <!-- Appointments Table -->
+                <VBox spacing="10" VBox.vgrow="ALWAYS">
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label text="Appointments" styleClass="section-title">
+                            <font>
+                                <Font name="System Bold" size="15"/>
+                            </font>
+                        </Label>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Cancel Selected" onAction="#handleCancelAppointment" 
+                               styleClass="btn-warning"/>
+                    </HBox>
+                    
+                    <TableView fx:id="appointmentTableView" VBox.vgrow="ALWAYS" styleClass="appointment-table">
+                        <columns>
+                            <TableColumn fx:id="dateColumn" text="Date" prefWidth="120"/>
+                            <TableColumn fx:id="startTimeColumn" text="Start Time" prefWidth="100"/>
+                            <TableColumn fx:id="endTimeColumn" text="End Time" prefWidth="100"/>
+                            <TableColumn fx:id="purposeColumn" text="Purpose" prefWidth="250"/>
+                            <TableColumn fx:id="categoryColumn" text="Category" prefWidth="120"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </VBox>
+        </SplitPane>
+    </center>
+    
+    <!-- Bottom Status Bar -->
+    <bottom>
+        <HBox styleClass="status-bar" alignment="CENTER_LEFT" spacing="20">
+            <padding>
+                <Insets top="8" right="15" bottom="8" left="15"/>
+            </padding>
+            <Label text="Ready"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label text="Appointment Management System v2.0 | © 2025"/>
+        </HBox>
+    </bottom>
+</BorderPane>
+
